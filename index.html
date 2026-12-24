@@ -277,7 +277,7 @@ function granada(p){
  const live=document.createElement('div');live.setAttribute('aria-live','polite');live.style.cssText='position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden';main.append(live);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),gold='#ffd27a',cream='#fff0d9',pink=p.colores[1],tau=Math.PI*2;
  const cl=x=>Math.min(1,Math.max(0,x)),windows=[];
- let W,H,S,X,Y,d,wide,time=0,last=0,raf,lit=false,seed=p.semilla;
+ let W,H,S,X,Y,d,alto,suelo,time=0,last=0,raf,lit=false,seed=p.semilla;
  const tap=document.createElement('button');tap.type='button';
  tap.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none;cursor:pointer;touch-action:manipulation;outline-offset:-5px;outline-color:'+gold;
  tap.setAttribute('aria-label','Iluminar la Alhambra y la estrella π');
@@ -336,6 +336,16 @@ function granada(p){
    shape([[x-12,y],[x-10,y-h*.51],[x,y-h],[x+10,y-h*.51],[x+12,y]],'#0d2028');
    for(let j=1;j<8;j++)txt(g,'^',x,y-h+j*h/9,16,'#366052',.65)
   }
+  // La nieve y la base del tronco comparten la misma cota.
+  const nieve=g.createLinearGradient(0,687,0,900);
+  nieve.addColorStop(0,'#2d3454');nieve.addColorStop(.52,'#17213b');nieve.addColorStop(1,'#080f20');
+  shape([[0,685],[185,701],[520,692],[810,708],[1000,681],[1000,900],[0,900]],nieve);
+  g.restore();
+  g.save();g.translate(X,suelo);g.scale(S,S);
+  for(const [w,h,color] of [[145,12,'#414765'],[118,8,'#252b46'],[74,5,'#0c1228']]){
+   g.beginPath();g.ellipse(0,0,w,h,0,0,tau);g.fillStyle=color;g.fill()
+  }
+  for(const k of [-1,1])for(let i=0;i<6;i++)txt(g,i%2?'·':'–',k*(24+i*19),-3+4*Math.sin(i*3.4+k),13,'#c6cce1',.76);
   g.restore();
   const r=Math.min(W,H)*.047;
   for(const x of [r+9,W-r-9])for(const y of [r+9,H-r-9]){
@@ -347,7 +357,10 @@ function granada(p){
  }
  function resize(){
   W=main.clientWidth;H=main.clientHeight;if(!W||!H)return;
-  wide=W>H;d=densidad(W,H);X=W/2;Y=.196*H;S=Math.min(.57*H/410,W*.59/310);
+  d=densidad(W,H);X=W/2;suelo=.836*H;
+  S=Math.min(.62*H/420,W*.59/310);
+  alto=Math.min(.62*H/420,S*1.85);
+  Y=suelo-420*alto;
   for(const el of [sky,canvas]){el.width=Math.round(W*d);el.height=Math.round(H*d)}
   for(const ctx of [g,c]){ctx.setTransform(d,0,0,d,0,0);ctx.textAlign='center';ctx.textBaseline='middle'}
   paisaje();
@@ -357,8 +370,9 @@ function granada(p){
   const t=reduced.matches?6:time;
   c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
   for(const [x,y,k] of snow)stitch('·',x*W,(y*H+t*(4+6*k))%H,9,cream,.46);
-  c.save();c.translate(X,Y);c.scale(S,S);
-  for(let j=0;j<3;j++)txt(c,'|||',0,390+j*11,18,'#c88c61');
+  c.save();c.translate(X,Y);c.scale(S,alto);
+  c.fillStyle='#653e34';c.fillRect(-13,378,26,42);
+  for(let j=0;j<3;j++)txt(c,'|||',0,386+j*13,18,'#e1a36f');
   for(const [a,y,r,ch,k,type] of branches){
    const f=cl((t/3.5+y-1)*12);if(!f)continue;
    const z=Math.cos(a+t*.3);if(z<0&&(type||k<.7))continue;
@@ -366,6 +380,7 @@ function granada(p){
    if(type===1)txt(c,ch,x,v,18,pink,cl(z*4)*f);
    else stitch(ch,x,v,type?20:15+2*z,type?gold:k>.84?'#e1edbf':p.colores[0],f*(type?.84+.16*Math.sin(t*3+k*20):z<0?.17:.54+.46*z))
   }
+  c.scale(1,S/alto);
   if(lit){
    for(let i=0;i<8;i++){
     const a=i*tau/8;
@@ -373,15 +388,16 @@ function granada(p){
    }
   }
   c.shadowColor='#ffad42';c.shadowBlur=lit?20:4;txt(c,'π',0,0,67,lit?cream:gold,1,'bold @px Georgia,serif');c.shadowBlur=0;
-  for(const [x,y] of fruit){
-   if(t/3.5+(y-35)/355<1.04)continue;
+  for(const [x,level] of fruit){
+   const y=level*alto/S;
+   if(t/3.5+(level-35)/355<1.04)continue;
    txt(c,'♛',x,y-11,17,gold);
    txt(c,'●',x,y+4,35,'#9b163e');
    txt(c,'●',x-1,y+2,31,'#ee3152');
    txt(c,'·',x-5,y-2,18,cream)
   }
   c.restore();
-  if(!lit)txt(c,'Toca la pantalla',X,H*.87,Math.min(W*.048,H*.048),cream,1,'italic @px Georgia,serif')
+  if(!lit)txt(c,'Toca la pantalla',X,H*.913,Math.min(W*.048,H*.048),cream,1,'italic @px Georgia,serif')
  }
  function frame(now){
   if(!last||now-last>=39){if(last)time+=(now-last)/1000;last=now;draw()}
